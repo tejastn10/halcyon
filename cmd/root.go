@@ -62,26 +62,29 @@ var rootCmd = &cobra.Command{
 	},
 }
 
-func displayDuplicatesTable(files []tasks.FileInfo) {
+func displayDuplicatesTable(files []tasks.FileInfo) error {
 	table := tablewriter.NewWriter(os.Stdout)
-	table.SetHeader([]string{"Index", "Path", "Size", "Modified"})
-	table.SetBorder(true)
+	table.Header([]string{"Index", "Path", "Size", "Modified"})
 
 	for i, f := range files {
 		size := fmt.Sprintf("%.2f MB", float64(f.Info.Size())/1024/1024)
-		table.Append([]string{
+		if err := table.Append([]string{
 			strconv.Itoa(i),
 			f.Path,
 			size,
 			f.Modified.Format("2006-01-02 15:04:05"),
-		})
+		}); err != nil {
+			return fmt.Errorf("failed to add table row: %w", err)
+		}
 	}
-	table.Render()
+	return table.Render()
 }
 
 func handleDuplicates(files []tasks.FileInfo) error {
 	for {
-		displayDuplicatesTable(files)
+		if err := displayDuplicatesTable(files); err != nil {
+			return err
+		}
 
 		prompt := promptui.Select{
 			Label: "Choose action",
