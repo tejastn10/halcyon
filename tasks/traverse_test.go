@@ -40,7 +40,7 @@ func createTestDirectory(t *testing.T) string {
 
 func TestTraverseDirectory(t *testing.T) {
 	tempDir := createTestDirectory(t)
-	defer os.RemoveAll(tempDir)
+	defer func() { _ = os.RemoveAll(tempDir) }()
 
 	tests := []struct {
 		name    string
@@ -121,7 +121,7 @@ func TestTraverseDirectory(t *testing.T) {
 
 func TestTraverseDirectoryContext(t *testing.T) {
 	tempDir := createTestDirectory(t)
-	defer os.RemoveAll(tempDir)
+	defer func() { _ = os.RemoveAll(tempDir) }()
 
 	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Microsecond)
 	defer cancel()
